@@ -3,10 +3,10 @@
 const Arcano = (() => {
   const limits = { life: 25, knowledge: 3, bag: 3 };
   const difficultyLimits = {
-    easy: { life: 25, bag: 3, knowledge: 3 },
-    medium: { life: 25, bag: 2, knowledge: 2 },
-    hard: { life: 20, bag: 2, knowledge: 2 },
-    extreme: { life: 16, bag: 1, knowledge: 2 }
+    easy: { life: 30, bag: 3, knowledge: 3 },
+    medium: { life: 25, bag: 3, knowledge: 2 },
+    hard: { life: 20, bag: 3, knowledge: 3 },
+    extreme: { life: 20, bag: 2, knowledge: 2 }
   };
   const names = ["O Louco", "O Mago", "A Sacerdotisa", "A Imperatriz", "O Imperador",
     "O Hierofante", "Os Enamorados", "O Carro", "A Força", "O Eremita",
@@ -43,9 +43,9 @@ const Arcano = (() => {
   function start(random = Math.random, difficulty = "easy") {
     const legacyLimits = {
       30: { life: 30, bag: 3, knowledge: 3 },
-      25: difficultyLimits.easy,
-      20: difficultyLimits.hard,
-      16: difficultyLimits.extreme
+      25: { life: 25, bag: 3, knowledge: 3 },
+      20: { life: 20, bag: 2, knowledge: 2 },
+      16: { life: 16, bag: 1, knowledge: 2 }
     };
     const settings = typeof difficulty === "number"
       ? legacyLimits[difficulty] : difficultyLimits[difficulty];
@@ -157,12 +157,11 @@ const Arcano = (() => {
 
   function play(state, source, index, action, knowledgeIndex, random = Math.random) {
     const option = options(state, source, index).find(option => option.id === action && !option.disabled);
-    if (!option || (option.chooseKnowledge &&
-        (!Number.isInteger(knowledgeIndex) || !state.knowledge[knowledgeIndex]))) return false;
+    if (!option || (option.chooseKnowledge && !state.knowledge.length)) return false;
 
     const card = state[source][index];
     if (action === "chance") return { opened: takeChance(state, source, index, random) };
-    if (option.chooseKnowledge) state.discard.push(...state.knowledge.splice(knowledgeIndex, 1));
+    if (option.chooseKnowledge) state.discard.push(state.knowledge.shift());
     if (card.impact) {
       resolveChallenge(state, index, card, action);
     } else {

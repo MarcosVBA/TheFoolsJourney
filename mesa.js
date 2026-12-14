@@ -69,8 +69,8 @@ function cardButton(card, source, index) {
     if (card.helper && selection?.source === "bag") {
       const action = "help:bag:" + selection.index;
       if (Arcano.options(state, source, index).some(option => option.id === action && !option.disabled)) {
-        selection = { source, index, action };
-        render();
+        selection = { source, index };
+        animateAction(source, index, card, action);
         return;
       }
     }
@@ -184,9 +184,9 @@ function showDefeat() {
   defeatTimer = setTimeout(openDefeatDialog, 1750);
 }
 
-function playCard(source, index, card, action, knowledgeIndex) {
+function playCard(source, index, card, action) {
   const life = state.life;
-  const result = Arcano.play(state, source, index, action, knowledgeIndex);
+  const result = Arcano.play(state, source, index, action);
   if (!result) return;
   selection = null;
 
@@ -225,11 +225,6 @@ function playCard(source, index, card, action, knowledgeIndex) {
 function targetsForSelection() {
   const card = selection && state[selection.source]?.[selection.index];
   if (!card) return [];
-  if (selection.action) {
-    return state.knowledge.map((knowledge, index) => ({
-      target: "knowledge" + index, label: "Gastar " + knowledge.name, knowledgeIndex: index
-    }));
-  }
   return Arcano.options(state, selection.source, selection.index)
     .filter(option => !option.disabled)
     .map(option => {
@@ -256,26 +251,15 @@ function performTarget(target) {
   if (!option) return false;
   const { source, index } = selection;
   const card = state[source][index];
-  if (selection.action) {
-    animateAction(source, index, card, selection.action, option.knowledgeIndex);
-  } else if (option.chooseKnowledge) {
-    selection.action = option.id;
-    render();
-  } else {
-    animateAction(source, index, card, option.id);
-  }
+  animateAction(source, index, card, option.id);
   return true;
 }
 
-async function animateAction(source, index, card, action, knowledgeIndex) {
+async function animateAction(source, index, card, action) {
   if (dealing) return;
   const selected = document.querySelector('[data-slot="' + source + index + '"]');
   let origin = selected;
   let destination = targetsForSelection().find(option => option.id === action)?.target;
-  if (selection.action) {
-    destination = action === "attach" ? card.resource + "Cards" :
-      action.replace("help:", "").replace(":", "");
-  }
   if (action === "weaken") { origin = byId("willCards"); destination = source + index; }
   if (action === "endure") destination = "strengthCards";
   if (action === "face") destination = "discard";
@@ -301,7 +285,7 @@ async function animateAction(source, index, card, action, knowledgeIndex) {
     await showCombatUse(action, spots[index], impactLost);
   }
   dealing = false;
-  playCard(source, index, card, action, knowledgeIndex);
+  playCard(source, index, card, action);
 }
 
 function markTargets() {
@@ -356,8 +340,7 @@ function updateActions(focus = false) {
   } else if (card) {
     title = card.name;
     const targets = markTargets();
-    detail = selection.action ? "Escolha a carta de Conhecimento que será gasta." :
-      describe(card) + (targets.length ? " Escolha um destino iluminado." : " Nenhuma ação disponível.");
+    detail = describe(card) + (targets.length ? " Escolha um destino iluminado." : " Nenhuma ação disponível.");
     actionButton("Cancelar seleção", () => { selection = null; render(); });
   }
   byId("selection").textContent = title;
