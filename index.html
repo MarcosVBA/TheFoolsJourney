@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#121915">
+  <title>Jornada do Arcano</title>
+  <link rel="stylesheet" href="mesa.css">
+  <script defer src="regras.js"></script>
+  <script defer src="mesa.js"></script>
+</head>
+<body>
+  <main id="startMenu" class="start-menu">
+    <div class="menu-art"><img src="cartas/major-00.jpg" alt=""></div>
+    <section class="menu-panel" aria-labelledby="menuTitle">
+      <p class="kicker">SOLITÁRIO DE TARÔ</p>
+      <h1 id="menuTitle">Jornada do Arcano</h1>
+      <label for="difficulty">Dificuldade</label>
+      <select id="difficulty" name="difficulty">
+        <option value="easy">Fácil</option>
+        <option value="medium" selected>Médio</option>
+        <option value="hard">Difícil</option>
+        <option value="extreme">Extremo</option>
+      </select>
+      <p id="difficultyDetails" aria-live="polite"></p>
+      <p id="nextGameNotice" class="menu-notice" hidden>A dificuldade escolhida vale para uma nova partida.</p>
+      <div class="menu-actions">
+        <button id="startGame" class="primary" type="button">Jogar</button>
+        <button id="resumeGame" type="button" hidden>Retomar partida</button>
+        <button id="menuHelp" type="button">Como jogar</button>
+      </div>
+    </section>
+  </main>
+  <div id="gameView" hidden>
+  <header class="masthead">
+    <div><p class="kicker">SOLITÁRIO DE TARÔ</p><h1>Jornada do Arcano</h1></div>
+    <nav aria-label="Partida"><button id="settings" type="button">Menu</button><button id="help" type="button">Como jogar</button><button id="restart" type="button">Nova partida</button></nav>
+  </header>
+  <main>
+    <section class="table" aria-label="Mesa de jogo">
+      <div class="chapter"><h2 id="chapter">Aventura 1</h2><span id="progress"></span></div>
+      <div id="field" class="field" aria-label="Cartas da aventura">
+        <div class="pile"><button id="discard" type="button" class="empty" aria-label="Descarte">◇</button><span id="discardLabel"></span></div>
+        <div id="spot0" class="spot"></div><div id="spot1" class="spot"></div>
+        <div id="spot2" class="spot"></div><div id="spot3" class="spot"></div>
+        <div class="pile"><button id="deck" type="button" class="card-back" aria-label="Baralho">✧</button><span id="deckLabel"></span></div>
+      </div>
+      <div class="party" aria-label="Recursos do Louco">
+        <div class="stat"><div id="knowledgeCards" class="knowledge-cards" role="group" aria-label="Cartas de Conhecimento"></div><strong id="knowledge"></strong><span>Conhecimentos</span></div>
+        <div class="stat"><div id="strengthCards" class="equipment-cards" role="group" aria-label="Equipamento de Força"></div><strong id="strength"></strong><span>Força</span></div>
+        <div class="fool"><button id="fool" type="button" aria-label="Louco"></button><strong id="life"></strong><span>Louco · Vitalidade</span></div>
+        <div class="stat"><div id="willCards" class="equipment-cards" role="group" aria-label="Equipamento de Vontade"></div><strong id="will"></strong><span>Vontade</span></div>
+        <div class="stat"><div id="bag" class="bag" aria-label="Bolsa"></div><strong id="bagCount"></strong><span>Bolsa</span></div>
+      </div>
+      <div class="tray">
+        <div class="prompt"><h2 id="selection">A jornada começa</h2><p id="message" role="status"></p></div>
+        <div id="actions" class="actions"></div>
+      </div>
+    </section>
+  </main>
+  <footer>
+    <p>Inspirado em <a href="The_Fools_Journey_v3-2.pdf" type="application/pdf" lang="en">The Fool’s Journey: Tarot Solitaire Card Game</a>, de Desmond Meraz (2016).</p>
+    <p>Ilustrações de Pamela Colman Smith · <a href="https://steve-p.org/cards/RWSa.html">Rider–Waite–Smith</a></p>
+  </footer>
+  </div>
+  <dialog id="zoomDialog"><form method="dialog"><button class="close" aria-label="Fechar ampliação">×</button></form><div id="zoomContent"></div></dialog>
+  <dialog id="rules">
+    <form method="dialog"><button class="close" aria-label="Fechar">×</button></form>
+    <h2>Como jogar</h2>
+    <p>A Vitalidade inicial e máxima depende da dificuldade escolhida no menu. Para vencer, chegue ao fim do baralho e sobreviva aos 21 Desafios.</p><p>Selecione uma carta e depois escolha um destino iluminado. Para ver a arte ampliada, use a lupa da carta. Selecione o Ajudante, seu destino e o Conhecimento a gastar.</p>
+    <ul>
+      <li>Cartas de 2 a 10 de Copas curam pelo número impresso, até o limite de Vitalidade da partida. Paus equipam Força e Espadas equipam Vontade, uma carta de cada. Do 2 ao Rei, cada carta de Ouros vale 1 Conhecimento.</li>
+      <li>Use Vontade para reduzir o impacto do Desafio sem perder Vitalidade. Se ainda sobrar impacto, Espadas e seus Ajudantes ficam sobre o Desafio. Você pode usar outra Espada, Força ou a própria Vitalidade para concluir o Desafio.</li>
+      <li>Força absorve o impacto restante e qualquer excesso é descontado da Vitalidade. Enquanto sobrar Força, os Desafios concluídos e suas Espadas ficam sobre Paus. Quando a Força se esgota, toda a pilha vai para o descarte.</li>
+      <li>Guarde cartas sem Desafio na Bolsa e equipe Conhecimentos até os limites da dificuldade escolhida. Para ativar um Ajudante, escolha um Conhecimento equipado para descartar. Uma figura de Copas, Paus ou Espadas dobra uma carta de 2 a 10 do mesmo naipe. Anexe a figura a Copas no campo ou na Bolsa para curar depois, ou a um equipamento que ainda não foi usado. O Ajudante sai de jogo junto com sua carta.</li>
+      <li>Descarte um Ás do campo ou da Bolsa para embaralhar todas as cartas restantes do campo, inclusive as anexadas, de volta no baralho e distribuir outra aventura.</li>
+      <li>Quando restar só uma carta no campo, ela fica no lugar e a próxima aventura começa automaticamente com até três cartas do baralho.</li>
+      <li>Se o último Desafio deixar a Vitalidade exatamente em zero, decida pela história da partida se o Louco venceu ou perdeu.</li>
+    </ul>
+  </dialog>
+</body>
+</html>
