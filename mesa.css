@@ -1,3 +1,5 @@
+@import url("https://fonts.googleapis.com/css2?family=IM+Fell+English+SC&display=swap");
+
 :root {
   color-scheme: dark;
   --ink: #f5e6c8;
@@ -11,9 +13,10 @@
 body {
   margin: 0;
   min-height: 100vh;
+  display: flow-root;
   color: var(--ink);
   font: 16px system-ui, sans-serif;
-  background: radial-gradient(ellipse at 50% 22%, #293a2e, #121a16 55%, #0c110f);
+  background: linear-gradient(#101a15a8, #0c1511c2), url("imagens/trilha-floresta.png") center center / cover fixed no-repeat #121a16;
 }
 button, a { -webkit-tap-highlight-color: transparent; }
 button { color: inherit; font: inherit; cursor: pointer; }
@@ -37,16 +40,13 @@ nav button:hover, .actions button:hover:not(:disabled), .close:hover { border-co
 .actions button:disabled { color: #a99e87; background: #151b16; }
 .actions button:first-child:not(:disabled) { background: #d6af68; color: #181510; font-weight: 650; }
 .table {
-  background: radial-gradient(ellipse at 50% 40%, #2d4839, #1b3026 60%, #15241d);
+  background: radial-gradient(ellipse at 50% 40%, #243e30e8, #192e24ed 60%, #12221bef);
   border: 1px solid var(--line);
   border-radius: 16px;
   box-shadow: 0 16px 60px #0007, inset 0 0 55px #0005;
   padding: clamp(9px, 3vw, 25px);
 }
-.chapter { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding-bottom: 12px; border-bottom: 1px solid var(--line); }
-.chapter span, .pile, .stat span, .fool span, .prompt p, footer { color: var(--muted); }
-.chapter h2 { font-size: 1.35rem; }
-.chapter span { font-size: .82rem; }
+.pile, .stat span, .fool span, .prompt p, footer { color: var(--muted); }
 .field {
   display: grid;
   grid-template-columns: repeat(6, minmax(0, 1fr));
@@ -106,7 +106,7 @@ nav button:hover, .actions button:hover:not(:disabled), .close:hover { border-co
 .challenge .value { background: #612b27; }
 .dealing .portrait { transform-style: preserve-3d; transition: none; }
 .dealing img, .dealing .value, .dealing .portrait::after { backface-visibility: hidden; }
-.dealing .portrait::after { content: "✧"; position: absolute; inset: 0; transform: rotateY(180deg); border-radius: inherit; display: grid; place-items: center; }
+.dealing .portrait::after { content: ""; position: absolute; inset: 0; transform: rotateY(180deg); border-radius: inherit; display: grid; place-items: center; }
 .party { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); padding-block: 16px; border-block: 1px solid var(--line); text-align: center; align-items: center; gap: 4px; }
 .stat, .fool { min-width: 0; display: grid; justify-items: center; align-content: center; gap: 4px; }
 .stat span, .fool span { font-size: clamp(.59rem, 2.25vw, .88rem); overflow-wrap: anywhere; }
@@ -127,16 +127,21 @@ a { color: var(--gold); }
 dialog { max-width: min(560px, calc(100% - 24px)); border: 1px solid var(--line); border-radius: 12px; padding: 24px; color: var(--ink); background: #17261e; line-height: 1.55; }
 dialog::backdrop { background: #000b; }
 dialog .close { float: right; }
+dialog .close { width: 40px; height: 40px; padding: 0; display: grid; place-items: center; }
 dialog ul { padding-left: 1.2em; }
 dialog li + li { margin-top: .5em; }
 .start-menu {
   min-height: 100vh;
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: clamp(30px, 7vw, 90px);
+  gap: clamp(48px, 7vw, 80px);
   padding-block: 40px;
 }
+.start-menu > h1 { width: min(100%, 570px); margin: 0; }
+.menu-content { display: flex; align-items: center; justify-content: center; gap: clamp(30px, 7vw, 90px); width: 100%; }
+.start-menu > h1 .game-logo, .masthead .game-logo { filter: drop-shadow(0 4px 5px #000a); }
 .menu-art { width: clamp(150px, 23vw, 250px); flex: none; }
 .menu-art img {
   display: block;
@@ -147,6 +152,8 @@ dialog li + li { margin-top: .5em; }
 }
 .menu-panel { width: min(100%, 400px); }
 .menu-panel h1 { font-size: clamp(2.4rem, 6vw, 4.4rem); }
+.game-logo { display: block; width: 100%; height: auto; }
+.masthead .game-logo { width: min(42vw, 360px); }
 .menu-panel label { display: block; margin-top: 2rem; color: var(--muted); }
 .menu-panel select {
   display: block;
@@ -170,10 +177,12 @@ dialog li + li { margin-top: .5em; }
 .menu-actions button:hover { border-color: var(--gold); }
 .menu-actions .primary { background: #d6af68; color: #181510; font-weight: 650; }
 @media (max-width: 640px) {
-  .start-menu { flex-direction: column; gap: 28px; padding-block: 40px; }
+  .start-menu { gap: 48px; padding-block: 40px; }
+  .menu-content { flex-direction: column; gap: 28px; }
   .menu-art { width: min(34vw, 150px); }
   .menu-panel { text-align: center; }
   .masthead { flex-wrap: wrap; }
+  .masthead .game-logo { width: min(70vw, 300px); }
   nav button, .actions button { font-size: .8rem; }
   .tray { align-items: flex-start; flex-direction: column; }
   .field { padding-block: 12px; }
@@ -305,3 +314,132 @@ dialog li + li { margin-top: .5em; }
 #zoomContent { text-align: center; }
 #zoomContent img { display: block; max-width: min(75vw, 350px); max-height: 70vh; margin: auto; }
 #zoomContent p { margin-top: .5rem; }
+
+/* A mesa e os seus controles seguem a linguagem impressa das cartas. */
+:root {
+  color-scheme: light;
+  --ink: #211b17;
+  --muted: #49392b;
+  --gold: #975017;
+  --line: #463526;
+  --tarot-font: "IM Fell English SC", Georgia, serif;
+}
+body {
+  background: linear-gradient(#20180b80, #20180b80), url("imagens/trilha-taro.png") center / cover fixed no-repeat #e7c34c;
+  font-family: var(--tarot-font);
+  font-weight: 700;
+}
+h1, h2, .stat strong, .fool strong { font-family: inherit; font-weight: 700; }
+.stat strong, .fool strong { font-size: clamp(1.2rem, 3.8vw, 1.65rem); line-height: 1.15; }
+.pile { font-size: clamp(.9rem, 2.5vw, 1rem); }
+.value { font-size: clamp(.9rem, 2.5vw, 1.05rem); line-height: 1.2; }
+.menu-panel, .masthead, .table, footer, dialog {
+  color: var(--ink);
+  background: transparent;
+  border: 10px solid transparent;
+  border-image: url("icones/moldura-papel.svg") 16 fill / 10px / 0 stretch;
+  box-shadow: none;
+}
+.menu-panel { padding: clamp(22px, 4vw, 34px); }
+.menu-panel, .masthead, .table, footer, dialog { text-shadow: 0 1px 1px #fff9e8b3; }
+.masthead { margin-block: 20px 14px; padding: 18px 22px; }
+.masthead { background: none; border: 0; border-image: none; box-shadow: none; text-shadow: 0 2px 4px #000; }
+.masthead .kicker { color: #fff3cb; }
+.table { padding: clamp(12px, 3vw, 25px); }
+footer { margin-block: 15px; padding: 12px 18px; }
+.kicker { color: #9b2f20; }
+a { color: #833321; }
+.party { border-color: #574432; border-bottom: 0; }
+.tray { min-height: 0; padding-top: 0; }
+nav button, .actions button, .close, .menu-actions button, .menu-panel select {
+  color: #211b17;
+  background: #f6e7b6;
+  border: 2px solid #17130f;
+  border-radius: 10px 8px 11px 9px;
+  box-shadow: 2px 2px 0 #5a4431;
+}
+nav button:hover, .actions button:hover:not(:disabled), .close:hover,
+.menu-actions button:hover { background: #f8d64e; border-color: #30251c; }
+.actions button:first-child:not(:disabled), .menu-actions .primary {
+  color: #211b17;
+  background: #f5cf38;
+}
+.actions button:disabled { color: #6d6251; background: #ded2ae; }
+button:focus-visible, a:focus-visible, .equipment-cards:focus-visible { outline-color: #17130f; }
+.spot, .empty { border-color: #8c7751; }
+.card-back, .dealing .portrait::after {
+  background: repeating-conic-gradient(from 45deg, #325b78 0 25%, #f6e5ae 0 50%) center / 12px 12px;
+  border: clamp(3px, .55vw, 5px) solid #f6e5ae;
+  border-radius: 7px;
+  color: #211b17;
+}
+.card-back { box-shadow: 0 5px 12px #0009; }
+#deck {
+  transform: perspective(550px) translate(var(--dx, 0px), var(--dy, 0px)) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  transition: transform .14s ease-out;
+}
+.value { color: #fff5d9; background: #254b50; border-color: #231d17; }
+.challenge .value { background: #942f25; }
+.zoom { color: #fff3cb; background: #29251c; border-color: #fff3cb; }
+.valid-target, .card[aria-pressed="true"] { position: relative; box-shadow: none !important; }
+.card.valid-target .portrait, .card[aria-pressed="true"] .portrait { box-shadow: 0 5px 12px #0009; }
+.valid-target::after, .card[aria-pressed="true"]::after {
+  content: "";
+  position: absolute;
+  inset: -7px;
+  z-index: 4;
+  border: 10px solid transparent;
+  border-image: url("icones/contorno-tinta.svg") 16 / 10px / 0 stretch;
+  filter: drop-shadow(0 0 2px #fff8dc) drop-shadow(0 0 3px #fff8dc);
+  pointer-events: none;
+}
+.valid-target::after { animation: contorno-vivo .7s steps(1, end) infinite; }
+@keyframes contorno-vivo {
+  0%, 100% { border-image-source: url("icones/contorno-tinta.svg"); }
+  33% { border-image-source: url("icones/contorno-tinta-2.svg"); }
+  66% { border-image-source: url("icones/contorno-tinta-3.svg"); }
+}
+dialog { max-height: 90vh; }
+dialog::backdrop { background: #20170daa; }
+#zoomDialog {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 24px;
+  border: 0;
+  border-image: none;
+  background: transparent;
+  box-shadow: none;
+  color: #fff3cb;
+  text-shadow: 0 2px 4px #000;
+}
+#zoomDialog[open] { display: grid; place-items: center; }
+#zoomDialog > form, #zoomContent { grid-area: 1 / 1; }
+#zoomDialog::backdrop { background: #080907ed; }
+#zoomDialog .close {
+  position: fixed;
+  top: 16px;
+  right: 16px;
+  float: none;
+  color: #fff3cb;
+  background: #ffffff14;
+  border: 1px solid #fff3cb55;
+  border-radius: 50%;
+  box-shadow: none;
+  font: 24px/1 system-ui, sans-serif;
+}
+#zoomDialog .close:hover { background: #ffffff30; border-color: #fff3cb; }
+#rules { max-width: min(680px, calc(100% - 24px)); line-height: 1.6; }
+#rules h2 { font-size: 1.8rem; margin-bottom: 1rem; }
+#rules section { border-top: 1px solid #8c7751; padding-top: .9rem; margin-top: 1rem; }
+#rules h3 { margin: 0 0 .45rem; color: #833321; font-size: 1.2rem; }
+#rules p + p, #rules ul + p { margin-top: .6rem; }
+#rules ul { margin-block: .5rem; }
+@media (max-width: 640px) {
+  .menu-panel { padding: 20px; }
+  .masthead { margin-top: 12px; padding: 14px; }
+}

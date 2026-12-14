@@ -306,14 +306,12 @@ function describe(card) {
 }
 
 function render() {
-  byId("chapter").textContent = "Aventura " + state.chapter;
-  byId("progress").textContent = state.resolved + " / 21 desafios";
   byId("deckLabel").textContent = "Baralho · " + state.deck.length;
   byId("deck").classList.toggle("exhausted", !state.deck.length);
   byId("discardLabel").textContent = "Descarte · " + state.discard.length;
   const discard = byId("discard");
   discard.classList.toggle("card-back", state.discard.length > 0);
-  discard.textContent = state.discard.length ? "✧" : "◇";
+  discard.textContent = state.discard.length ? "" : "◇";
   for (const [index, spot] of spots.entries()) {
     const card = state.field[index];
     spot.replaceChildren(card ? cardButton(card, "field", index) : "◇");
@@ -422,6 +420,7 @@ for (const id of ["fool", "deck", "discard", "bag", "strengthCards", "willCards"
 }
 byId("fool").append(art(Arcano.fool));
 tilt(byId("fool"));
+tilt(byId("deck"));
 function updateDifficultyDetails() {
   const { life, bag, knowledge } = Arcano.difficultyLimits[byId("difficulty").value];
   byId("difficultyDetails").textContent =
