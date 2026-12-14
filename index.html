@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#121915">
   <title>The Fool's Journey</title>
+  <link rel="icon" type="image/png" href="icones/sol.png">
   <link rel="stylesheet" href="mesa.css">
   <script defer src="regras.js"></script>
   <script defer src="mesa.js"></script>
@@ -64,6 +65,14 @@
   </footer>
   </div>
   <dialog id="zoomDialog"><form method="dialog"><button class="close" aria-label="Fechar ampliação">×</button></form><div id="zoomContent"></div></dialog>
+  <dialog id="defeatDialog" aria-labelledby="defeatTitle" aria-describedby="defeatMessage">
+    <h2 id="defeatTitle">A jornada termina aqui</h2>
+    <p id="defeatMessage">O Louco chegou ao fim desta jornada. O que deseja fazer agora?</p>
+    <div class="defeat-actions">
+      <button id="defeatRestart" type="button">Recomeçar</button>
+      <button id="defeatMenu" type="button">Voltar ao menu</button>
+    </div>
+  </dialog>
   <dialog id="rules" aria-labelledby="rulesTitle">
     <form method="dialog"><button class="close" aria-label="Fechar">×</button></form>
     <h2 id="rulesTitle">Como jogar</h2>

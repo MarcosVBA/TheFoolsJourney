@@ -109,6 +109,8 @@ nav button:hover, .actions button:hover:not(:disabled), .close:hover { border-co
 .dealing .portrait::after { content: ""; position: absolute; inset: 0; transform: rotateY(180deg); border-radius: inherit; display: grid; place-items: center; }
 .party { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); padding-block: 16px; border-block: 1px solid var(--line); text-align: center; align-items: center; gap: 4px; }
 .stat, .fool { min-width: 0; display: grid; justify-items: center; align-content: center; gap: 4px; }
+.fool { position: relative; }
+.life-loss { position: absolute; z-index: 8; top: 35%; left: 50%; color: #b51f19; font-size: clamp(1.8rem, 5vw, 2.5rem); font-weight: 700; text-shadow: -1px -1px #fff3cb, 1px 1px #fff3cb, 0 2px 4px #0009; pointer-events: none; }
 .stat span, .fool span { font-size: clamp(.59rem, 2.25vw, .88rem); overflow-wrap: anywhere; }
 .stat strong, .fool strong { font-size: clamp(.95rem, 3vw, 1.35rem); }
 .sigil, .bag, .knowledge-cards { height: clamp(37px, 7vw, 70px); }
@@ -401,6 +403,25 @@ button:focus-visible, a:focus-visible, .equipment-cards:focus-visible { outline-
 }
 dialog { max-height: 90vh; }
 dialog::backdrop { background: #20170daa; }
+#gameView { transition: filter 1.2s ease; }
+#gameView.defeated { filter: grayscale(1) brightness(.6); }
+#gameView.defeated #fool { filter: grayscale(1); transform: rotate(-5deg); }
+body.defeated { background-image: linear-gradient(#181818c7, #181818c7), url("imagens/trilha-taro.png"); }
+#defeatDialog { width: min(440px, calc(100% - 32px)); text-align: center; }
+#defeatDialog h2 { margin-bottom: .7rem; font-size: 1.7rem; }
+#defeatDialog p { line-height: 1.5; }
+.defeat-actions { display: grid; gap: 10px; margin-top: 1.3rem; }
+.defeat-actions button {
+  min-height: 44px;
+  padding: .65rem 1rem;
+  color: #211b17;
+  background: #f6e7b6;
+  border: 2px solid #17130f;
+  border-radius: 10px 8px 11px 9px;
+  box-shadow: 2px 2px 0 #5a4431;
+}
+.defeat-actions button:first-child { background: #f5cf38; }
+.defeat-actions button:hover { background: #f8d64e; }
 #zoomDialog {
   position: fixed;
   inset: 0;

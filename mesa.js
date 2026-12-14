@@ -7,6 +7,7 @@ let state;
 let selection;
 let dealing = false;
 let message = "";
+let defeatTimer;
 
 function art(card) {
   const img = document.createElement("img");
@@ -110,6 +111,79 @@ function actionButton(label, callback, disabled = false) {
   byId("actions").append(button);
 }
 
+function combatEffect(element, keyframes, options) {
+  if (!reducedMotion.matches && element?.animate) return element.animate(keyframes, options);
+}
+
+function showCombatUse(action, challenge, impactLost = 0) {
+  if (reducedMotion.matches) return;
+  const resource = action === "weaken" ? byId("willCards") :
+    action === "endure" ? byId("strengthCards") : null;
+  if (!resource) return;
+  const color = action === "weaken" ? "#2f87bd" : "#d58b1c";
+  const pulse = [
+    { filter: "drop-shadow(0 0 0 transparent)", transform: "scale(1)" },
+    { filter: `drop-shadow(0 0 12px ${color})`, transform: "scale(1.06)", offset: .45 },
+    { filter: "drop-shadow(0 0 0 transparent)", transform: "scale(1)" }
+  ];
+  combatEffect(resource, pulse, { duration: 600, easing: "ease-out" });
+  const challengePulse = action === "weaken" ? [
+    { filter: "brightness(1)" },
+    { filter: "sepia(1) saturate(5) hue-rotate(310deg)", offset: .35 },
+    { filter: "brightness(1)" }
+  ] : pulse;
+  const animation = combatEffect(challenge, challengePulse, { duration: 600, easing: "ease-out" });
+  const loss = action === "weaken" && challenge ? showLossNumber(challenge, impactLost) : null;
+  return Promise.allSettled([animation?.finished, loss]);
+}
+
+function showLossNumber(container, amount) {
+  if (amount <= 0 || reducedMotion.matches || !container?.animate) return;
+  const loss = document.createElement("span");
+  loss.className = "life-loss";
+  loss.textContent = "−" + amount;
+  loss.setAttribute("aria-hidden", "true");
+  container.append(loss);
+  const animation = loss.animate([
+    { opacity: 0, transform: "translate(-50%, 0) scale(.8)" },
+    { opacity: 1, transform: "translate(-50%, -12px) scale(1.1)", offset: .25 },
+    { opacity: 0, transform: "translate(-50%, -45px) scale(1)" }
+  ], { duration: 1100, easing: "ease-out" });
+  return animation.finished.then(() => loss.remove(), () => loss.remove());
+}
+
+function showLifeLoss(amount) {
+  if (amount <= 0 || reducedMotion.matches) return;
+  const fool = byId("fool");
+  combatEffect(fool, [
+    { transform: "translateX(0)", filter: "brightness(1)" },
+    { transform: "translateX(-6px)", filter: "sepia(1) saturate(5) hue-rotate(310deg)", offset: .25 },
+    { transform: "translateX(5px)", offset: .5 },
+    { transform: "translateX(0)", filter: "brightness(1)" }
+  ], { duration: 550, easing: "ease-out" });
+  showLossNumber(fool.parentElement, amount);
+}
+
+function showDefeat() {
+  byId("gameView").classList.add("defeated");
+  document.body.classList.add("defeated");
+  const defeatedState = state;
+  const openDefeatDialog = () => {
+    const dialog = byId("defeatDialog");
+    if (state === defeatedState && state.status === "lost" && !byId("gameView").hidden && !dialog.open) dialog.showModal();
+  };
+  clearTimeout(defeatTimer);
+  if (reducedMotion.matches) {
+    openDefeatDialog();
+    return;
+  }
+  combatEffect(byId("fool"), [
+    { filter: "grayscale(0)", transform: "rotate(0)" },
+    { filter: "grayscale(1)", transform: "rotate(-5deg)" }
+  ], { duration: 1200, delay: 350, easing: "ease-in-out", fill: "backwards" });
+  defeatTimer = setTimeout(openDefeatDialog, 1750);
+}
+
 function playCard(source, index, card, action, knowledgeIndex) {
   const life = state.life;
   const result = Arcano.play(state, source, index, action, knowledgeIndex);
@@ -144,6 +218,8 @@ function playCard(source, index, card, action, knowledgeIndex) {
     render();
     focusTable(weakened ? [index] : []);
   }
+  showLifeLoss(life - state.life);
+  if (state.status === "lost") showDefeat();
 }
 
 function targetsForSelection() {
@@ -220,6 +296,10 @@ async function animateAction(source, index, card, action, knowledgeIndex) {
       ], { duration: 430, easing: "ease-in-out", fill: "forwards" }).finished;
     } finally { ghost.remove(); }
   }
+  if (card.impact) {
+    const impactLost = action === "weaken" ? Math.min(Arcano.impactOf(card), state.equipment.will.remaining) : 0;
+    await showCombatUse(action, spots[index], impactLost);
+  }
   dealing = false;
   playCard(source, index, card, action, knowledgeIndex);
 }
@@ -262,6 +342,7 @@ function updateActions(focus = false) {
         if (Arcano.decideDraw(state, outcome)) {
           render();
           focusTable([]);
+          if (outcome === "lost") showDefeat();
         }
       });
     }
@@ -271,7 +352,7 @@ function updateActions(focus = false) {
       ? (state.life === 0 ? "A jornada terminou com uma vitória decidida pela história."
         : `O Louco chegou ao fim com ${state.life} de Vitalidade.`)
       : `O Louco superou ${state.resolved} de 21 Desafios antes de cair.`;
-    actionButton("Jogar novamente", newGame);
+    if (state.status === "won") actionButton("Jogar novamente", newGame);
   } else if (card) {
     title = card.name;
     const targets = markTargets();
@@ -390,6 +471,13 @@ async function showArrival(opened) {
 
 function newGame() {
   if (dealing) return;
+  clearTimeout(defeatTimer);
+  document.body.classList.remove("defeated");
+  byId("gameView").classList.remove("defeated");
+  if (byId("defeatDialog").open) byId("defeatDialog").close();
+  for (const element of [byId("fool"), document.querySelector(".table")]) {
+    element?.getAnimations?.().forEach(animation => animation.cancel());
+  }
   state = Arcano.start(Math.random, byId("difficulty").value);
   selection = null;
   message = "";
@@ -429,13 +517,15 @@ function updateDifficultyDetails() {
 byId("difficulty").addEventListener("change", updateDifficultyDetails);
 byId("settings").addEventListener("click", () => {
   if (dealing) return;
+  clearTimeout(defeatTimer);
+  document.body.classList.remove("defeated");
   byId("gameView").hidden = true;
   byId("startMenu").hidden = false;
-  byId("resumeGame").hidden = false;
-  byId("nextGameNotice").hidden = false;
-  byId("startGame").textContent = "Nova partida";
+  byId("resumeGame").hidden = state.status !== "playing";
+  byId("nextGameNotice").hidden = state.status !== "playing";
+  byId("startGame").textContent = state.status === "playing" ? "Nova partida" : "Jogar";
   updateDifficultyDetails();
-  byId("resumeGame").focus();
+  (state.status === "playing" ? byId("resumeGame") : byId("startGame")).focus();
 });
 byId("startGame").addEventListener("click", () => {
   if (dealing || (state?.status === "playing" && !confirm("Começar outra partida?"))) return;
@@ -449,6 +539,16 @@ byId("resumeGame").addEventListener("click", () => {
 });
 byId("menuHelp").addEventListener("click", () => byId("rules").showModal());
 byId("help").addEventListener("click", () => byId("rules").showModal());
+byId("defeatDialog").addEventListener("cancel", event => event.preventDefault());
+byId("defeatRestart").addEventListener("click", () => newGame());
+byId("defeatMenu").addEventListener("click", () => {
+  byId("defeatDialog").close();
+  byId("settings").click();
+  byId("resumeGame").hidden = true;
+  byId("nextGameNotice").hidden = true;
+  byId("startGame").textContent = "Jogar";
+  byId("startGame").focus();
+});
 byId("restart").addEventListener("click", () => {
   if (!dealing && (state.status !== "playing" || confirm("Começar outra partida?"))) newGame();
 });
